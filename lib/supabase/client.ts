@@ -42,18 +42,7 @@ function createSupabaseStub() {
 }
 
 export function createClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (
-    !supabaseUrl ||
-    !supabaseKey ||
-    supabaseUrl === "your_supabase_project_url" ||
-    supabaseKey === "your_supabase_anon_key" ||
-    !supabaseUrl.startsWith("http")
-  ) {
-    return createSupabaseStub()
-  }
-
-  return createBrowserClient(supabaseUrl, supabaseKey)
+  // Temporarily disable Supabase browser client creation during deployment.
+  // Always return a safe stub so that pages can render and forms work without network calls.
+  return createSupabaseStub()
 }

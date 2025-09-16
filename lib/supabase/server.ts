@@ -43,38 +43,9 @@ function createSupabaseStub() {
 }
 
 export async function createClient() {
-  const cookieStore = await cookies()
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (
-    !supabaseUrl ||
-    !supabaseKey ||
-    supabaseUrl === "your_supabase_project_url" ||
-    supabaseKey === "your_supabase_anon_key" ||
-    !supabaseUrl.startsWith("http")
-  ) {
-    // Return a safe stub in production to allow deployment without real env vars
-    return createSupabaseStub()
-  }
-
-  return createServerClient(supabaseUrl, supabaseKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll()
-      },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
-        } catch {
-          // The "setAll" method was called from a Server Component.
-          // This can be ignored if you have middleware refreshing
-          // user sessions.
-        }
-      },
-    },
-  })
+  // Temporarily disable Supabase server client creation during deployment.
+  // Always return a safe stub so that pages can render without database.
+  return createSupabaseStub()
 }
 
 export { createServerClient }
