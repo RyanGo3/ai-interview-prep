@@ -6,7 +6,7 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
-  // 如果环境变量未配置或为占位符值，直接返回响应
+  // 如果环境变量未配置或为占位符值，直接返回响应（完全绕过鉴权）
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   
