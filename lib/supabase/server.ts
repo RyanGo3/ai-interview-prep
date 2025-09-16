@@ -42,10 +42,47 @@ function createSupabaseStub() {
   } as any
 }
 
+function isDisabled() {
+  const flag = (process.env.NEXT_PUBLIC_DISABLE_SUPABASE || "").toLowerCase()
+  return flag === "true" || flag === "1" || flag === "yes"
+}
+
 export async function createClient() {
-  // Temporarily disable Supabase server client creation during deployment.
-  // Always return a safe stub so that pages can render without database.
-  return createSupabaseStub()
+  // If explicitly disabled, always return a stub
+  if (isDisabled()) return createSupabaseStub()
+
+  const cookieStore = await cookies()
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  // If envs are missing/placeholder/invalid, fall back to stub (safe for deploy)
+  if (
+    !supabaseUrl ||
+    !supabaseKey ||
+    supabaseUrl === "your_supabase_project_url" ||
+    supabaseKey === "your_supabase_anon_key" ||
+    !supabaseUrl.startsWith("http")
+  ) {
+    return createSupabaseStub()
+  }
+
+  return createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        } catch {
+          // The "setAll" method was called from a Server Component.
+          // This can be ignored if you have middleware refreshing
+          // user sessions.
+        }
+      },
+    },
+  })
 }
 
 export { createServerClient }

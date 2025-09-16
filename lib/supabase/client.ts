@@ -41,8 +41,28 @@ function createSupabaseStub() {
   } as any
 }
 
+function isDisabled() {
+  const flag = (process.env.NEXT_PUBLIC_DISABLE_SUPABASE || "").toLowerCase()
+  return flag === "true" || flag === "1" || flag === "yes"
+}
+
 export function createClient() {
-  // Temporarily disable Supabase browser client creation during deployment.
-  // Always return a safe stub so that pages can render and forms work without network calls.
-  return createSupabaseStub()
+  // If explicitly disabled, always return a stub
+  if (isDisabled()) return createSupabaseStub()
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  // Fallback to stub when envs are missing/placeholder/invalid
+  if (
+    !supabaseUrl ||
+    !supabaseKey ||
+    supabaseUrl === "your_supabase_project_url" ||
+    supabaseKey === "your_supabase_anon_key" ||
+    !supabaseUrl.startsWith("http")
+  ) {
+    return createSupabaseStub()
+  }
+
+  return createBrowserClient(supabaseUrl, supabaseKey)
 }
