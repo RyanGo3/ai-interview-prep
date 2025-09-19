@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
+// 彻底使用 stub，避免在构建/运行时读取真实环境变量
 function createSupabaseStub() {
   return {
     auth: {
@@ -40,6 +41,11 @@ function createSupabaseStub() {
       }
     },
   } as any
+}
+
+export async function createClient() {
+  // 始终返回 stub，后续再恢复真实 Supabase
+  return createSupabaseStub()
 }
 
 function isDisabled() {
