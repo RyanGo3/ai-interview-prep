@@ -1,6 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
 
-// 浏览器侧彻底使用 stub，确保无需 @supabase/ssr 与环境变量即可运行
 function createSupabaseStub() {
   return {
     auth: {
@@ -40,10 +39,6 @@ function createSupabaseStub() {
       }
     },
   } as any
-}
-
-export function createClient() {
-  return createSupabaseStub()
 }
 
 function isDisabled() {
