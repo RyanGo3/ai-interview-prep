@@ -94,3 +94,37 @@
 
 ---
 如需我为你接入真实的 Supabase 项目、完善数据库结构或新增页面/功能，请告诉我你的需求，我会继续协助你完成开发。
+
+## Supabase 与动态渲染（重要）
+
+为了避免 Next.js 在构建阶段对依赖服务端 Supabase 的页面进行静态预渲染（SSG）而导致环境变量未注入、客户端创建失败的问题，项目对以下页面采用了“强制动态渲染”：
+
+- app/dashboard/page.tsx：
+  - export const dynamic = "force-dynamic"
+  - export const revalidate = 0
+
+通用规则：
+- 任何 Server Component 页面若直接或间接调用 `@/lib/supabase/server` 的 `createClient()`，或者依赖 `cookies()`/用户会话，请为该页面显式设置：
+  - `export const dynamic = "force-dynamic"`
+  - `export const revalidate = 0`
+- Client Component 页面使用 `@/lib/supabase/client` 不会在构建期执行，一般无需动态化。
+
+存根模式（Stub）与安全开关：
+- 通过环境变量 `NEXT_PUBLIC_DISABLE_SUPABASE` 控制是否强制使用存根模式：`true`/`1`/`yes` 视为开启；未设置或 `false` 则按环境变量有效性决定。
+- 服务器端与浏览器端工厂均内置回退逻辑：当 `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` 缺失、为占位值或不合法时，会自动回退到存根客户端，避免运行时报错。
+
+Vercel 部署与排错清单：
+1. 确认含服务端 Supabase 访问的页面已标记动态渲染（见上）。
+2. 如果只是想快速上线页面外观，先在 Vercel 设置 `NEXT_PUBLIC_DISABLE_SUPABASE=true`（Preview 和/或 Production），确保页面用存根模式稳定运行。
+3. 切换到真实 Supabase 前，在 Vercel 对应环境设置：
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   然后移除或设为 `false`：`NEXT_PUBLIC_DISABLE_SUPABASE`。
+4. 若仍报 "Your project's URL and Key are required to create a Supabase client!"：
+   - 检查 vercel.json 是否映射到了不存在的 Secret，或环境变量值为空。
+   - 确认没有新增的 Server Component 页面遗漏了动态渲染标记。
+   - 重新部署后在运行时访问对应路由验证。
+
+登录重定向（本地与线上）：
+- 本地开发示例见 `.env.example`：`NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL=http://localhost:3000/dashboard`
+- 线上需在 Supabase 项目 Auth Settings 配置回调到你的 Vercel 域名（如 `https://<your-app>.vercel.app/dashboard`），以确保登录流程可完成。
