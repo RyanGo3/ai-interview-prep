@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
+// 彻底使用 stub，避免在构建/运行时读取真实环境变量
 function createSupabaseStub() {
   return {
     auth: {

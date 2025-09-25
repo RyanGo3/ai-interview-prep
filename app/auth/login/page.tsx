@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [isOAuthLoading, setIsOAuthLoading] = useState(false)
   const router = useRouter()
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -35,6 +36,28 @@ export default function LoginPage() {
       setError(error instanceof Error ? error.message : "登录失败")
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleGoogleLogin = async () => {
+    const supabase = createClient()
+    setIsOAuthLoading(true)
+    setError(null)
+    try {
+      const redirectTo = `${window.location.origin}/auth/callback`
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo,
+        },
+      })
+      if (error) throw error
+      // OAuth 会进行重定向，不需要在此处手动跳转
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : "Google 登录失败")
+    } finally {
+      setIsOAuthLoading(false)
     }
   }
 
@@ -84,6 +107,20 @@ export default function LoginPage() {
                 {isLoading ? "登录中..." : "登录"}
               </Button>
             </form>
+            <div className="my-4 flex items-center gap-2">
+              <div className="h-px flex-1 bg-gray-200" />
+              <span className="text-xs text-gray-500">或</span>
+              <div className="h-px flex-1 bg-gray-200" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-11 bg-white text-gray-900 border-gray-300 hover:bg-gray-50"
+              onClick={handleGoogleLogin}
+              disabled={isOAuthLoading}
+            >
+              {isOAuthLoading ? "跳转中..." : "使用 Google 登录"}
+            </Button>
             <div className="mt-6 text-center text-sm text-gray-600">
               还没有账户？{" "}
               <Link href="/auth/signup" className="font-medium text-blue-600 hover:text-blue-500">

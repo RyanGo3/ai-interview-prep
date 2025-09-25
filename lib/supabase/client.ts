@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr"
 
+// 浏览器侧彻底使用 stub，确保无需 @supabase/ssr 与环境变量即可运行
 function createSupabaseStub() {
   return {
     auth: {
@@ -10,6 +11,10 @@ function createSupabaseStub() {
         return { data: null, error: null } as const
       },
       async signInWithPassword() {
+        return { data: null, error: null } as const
+      },
+      async signInWithOAuth() {
+        // 在存根模式下直接返回成功，避免因未配置 Supabase 导致前端报错
         return { data: null, error: null } as const
       },
       async signOut() {
@@ -40,6 +45,7 @@ function createSupabaseStub() {
     },
   } as any
 }
+
 
 function isDisabled() {
   const flag = (process.env.NEXT_PUBLIC_DISABLE_SUPABASE || "").toLowerCase()
